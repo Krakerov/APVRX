@@ -1,0 +1,16 @@
+dependencies:
+  # ESP32-P4 hardware H.264 encoder, driven through esp_video's V4L2 M2M
+  # device (/dev/video11). Used by the recorder and the boot self-test.
+  espressif/esp_h264: "^1.1.0"
+  espressif/esp_video:
+    rules:
+      - if: "target in [esp32p4]"
+
+  # Wi-Fi stack over the onboard ESP32-C6 (esp_wifi_remote + esp-hosted, SDIO).
+  # Carries the Wi-Fi and ESP-NOW traffic used by ELRS Backpack.
+  espressif/esp_wifi_remote:
+    rules:
+      - if: "target in [esp32p4]"
+  espressif/esp_hosted:
+    rules:
+      - if: "target in [esp32p4]"

@@ -1,0 +1,129 @@
+menu "FPV Receiver Configuration"
+
+    comment "Board pins are fixed in main/board_pins.h (BoardVRX_v2_p4)."
+
+    config FPGA_CAPTURE_RGB444
+        bool "Receive packed RGB444 instead of YUV420 from the FPGA"
+        default n
+        help
+            Match this setting to the incoming video format. Both formats have
+            the same frame length and markers, so the receiver cannot detect
+            the payload format automatically.
+
+    choice OLED_PANEL
+        prompt "Local OLED panel"
+        default OLED_PANEL_64X32
+        help
+            SSD1306 OLED on the shared I2C bus (address 0x3C).
+
+        config OLED_PANEL_64X32
+            bool "0.49\" SSD1306 64x32"
+        config OLED_PANEL_128X64
+            bool "0.96\" SSD1306 128x64"
+    endchoice
+
+    config OLED_ROTATE_180
+        bool "OLED mounted upside down (rotate 180 deg)"
+        default y
+
+    menu "Legacy H.264 settings"
+
+        comment "Retained for configuration compatibility; the recorder uses recorder.c."
+
+        config H264_ENCODER_WIDTH
+            int "Video Width"
+            range 64 1920
+            default 320
+            help
+                Reserved setting. The recorder takes its width from the
+                video input. The boot self-test uses a fixed frame size.
+
+        config H264_ENCODER_HEIGHT
+            int "Video Height"
+            range 64 1080
+            default 240
+
+        config H264_ENCODER_FPS
+            int "Frame Rate (FPS)"
+            range 1 90
+            default 30
+
+        config H264_ENCODER_BITRATE
+            int "Bitrate (bps)"
+            range 64000 10000000
+            default 1000000
+
+        config H264_ENCODER_GOP_SIZE
+            int "GOP Size"
+            range 1 255
+            default 30
+
+        config H264_ENCODER_QP_MIN
+            int "Minimum Quantization Parameter (QP)"
+            range 10 51
+            default 24
+
+        config H264_ENCODER_QP_MAX
+            int "Maximum Quantization Parameter (QP)"
+            range 10 51
+            default 40
+
+    endmenu
+
+    menu "ELRS Backpack telemetry (ESP-NOW via ESP32-C6)"
+
+        config BACKPACK_ENABLE
+            bool "Receive drone telemetry from the ELRS TX Backpack"
+            default y
+            help
+                Listens for the ESP-NOW packets an ExpressLRS TX Backpack sends
+                when "Backpack -> Telemetry" is set to ESPNOW, and shows the
+                decoded CRSF telemetry on the OSD. Runs in its own task: any
+                failure only disables this feature.
+
+        config BACKPACK_BIND_PHRASE
+            string "ELRS binding phrase"
+            depends on BACKPACK_ENABLE
+            default ""
+            help
+                Same binding phrase as the ELRS TX module / Backpack. The
+                6-byte UID is derived from it exactly like the ELRS
+                configurator does: MD5("-DMY_BINDING_PHRASE=\"<phrase>\"")[0..5].
+
+        config BACKPACK_UID
+            string "UID override (6 comma-separated bytes)"
+            depends on BACKPACK_ENABLE
+            default ""
+            help
+                Optional. Enter the six decimal UID bytes shown by the
+                ELRS web flasher to use them instead of the binding phrase.
+
+        config BACKPACK_WIFI_CHANNEL
+            int "ESP-NOW Wi-Fi channel"
+            depends on BACKPACK_ENABLE
+            range 1 13
+            default 1
+            help
+                ELRS Backpacks always talk on channel 1.
+
+        config BACKPACK_ACCEPT_ANY_SENDER
+            bool "Accept packets from any sender (debug)"
+            depends on BACKPACK_ENABLE
+            default n
+            help
+                The Backpack firmware only accepts packets whose source MAC
+                equals the UID. Enable to skip that check while debugging.
+
+        config BACKPACK_C6_AUTO_UPDATE
+            bool "Auto-update the ESP32-C6 with the ESP-NOW firmware"
+            depends on BACKPACK_ENABLE
+            default y
+            help
+                If the C6 co-processor does not answer ESP-NOW requests, push
+                the image from the c6_fw partition to it over SDIO (esp_hosted
+                slave OTA) and restart once. Each image is tried only once
+                (remembered in NVS), so a failing update cannot boot-loop.
+
+    endmenu
+
+endmenu

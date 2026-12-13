@@ -1,0 +1,13 @@
+/build/
+/sdkconfig
+/sdkconfig.old
+/sdkconfig.local*
+*.log
+__pycache__/
+*.pyc
+
+# ESP-IDF project
+/P4C6-Backpack-Public/build/
+/P4C6-Backpack-Public/sdkconfig
+/P4C6-Backpack-Public/sdkconfig.old
+/P4C6-Backpack-Public/sdkconfig.local*

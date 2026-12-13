@@ -1,0 +1,7 @@
+/build/
+/sdkconfig
+/sdkconfig.old
+/sdkconfig.local*
+*.log
+__pycache__/
+*.pyc
